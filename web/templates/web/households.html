@@ -1,0 +1,12 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Your households" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Your households" %}</h1>
+<ul class="choices">
+  {% for membership in memberships %}
+  <li><a class="button" href="{% url 'web:board' membership.household_id %}">{{ membership.household.name }}</a></li>
+  {% endfor %}
+</ul>
+<p><a class="back" href="{% url 'web:new-household' %}">{% translate "Create another one" %}</a></p>
+{% endblock %}

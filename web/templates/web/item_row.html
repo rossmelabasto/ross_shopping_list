@@ -1,0 +1,25 @@
+{% load i18n %}<li class="item{% if item.important %} is-important{% endif %}">
+  <div class="what">
+    <a href="{% url 'web:item' household.pk item.pk %}">{{ item.text }}</a>
+    {% if item.important %}<span class="important">{% translate "Important" %}</span>{% endif %}
+    <p class="who">
+      {% for p in item.assignees.all %}<span class="person c{{ p.color }}">{{ p.name }}</span>{% endfor %}
+      {% if item.delivered_by %}<span>{% if item.delivered_by == item.bought_by %}{% blocktranslate with name=item.delivered_by.name %}{{ name }} bought and delivered it{% endblocktranslate %}{% else %}{% blocktranslate with buyer=item.bought_by.name name=item.delivered_by.name %}{{ buyer }} bought it, {{ name }} delivered it{% endblocktranslate %}{% endif %}</span>
+      {% elif item.bought_by %}<span>{% blocktranslate with name=item.bought_by.name %}{{ name }} bought it{% endblocktranslate %}</span>{% endif %}
+    </p>
+  </div>
+  {% if member.can_edit %}
+  {% url 'web:set-state' household.pk item.pk as action %}
+  <form method="post" action="{{ action }}?tab={{ tab }}&amp;who={{ person.pk|default:'' }}" hx-post="{{ action }}?tab={{ tab }}&amp;who={{ person.pk|default:'' }}" hx-target="#board">
+    {% csrf_token %}
+    <input type="hidden" name="version" value="{{ item.version }}">
+    {% if item.state == "pending" %}
+    <button class="main" name="state" value="bought" aria-label="{% blocktranslate with thing=item.text %}Bought: {{ thing }}{% endblocktranslate %}">{% translate "Bought" %}</button>
+    {% elif item.state == "bought" %}
+    <button class="main" name="state" value="delivered" aria-label="{% blocktranslate with thing=item.text %}Delivered: {{ thing }}{% endblocktranslate %}">{% translate "Delivered" %}</button>
+    {% else %}
+    <button name="state" value="pending" aria-label="{% blocktranslate with thing=item.text %}Buy again: {{ thing }}{% endblocktranslate %}">{% translate "Buy again" %}</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</li>

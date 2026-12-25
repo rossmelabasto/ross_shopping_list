@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "New household" %}{% endblock %}
+{% block content %}
+<h1>{% translate "New household" %}</h1>
+<p>{% translate "A household is the group of people who share the shopping. You can invite them afterwards." %}</p>
+<form class="stack" method="post">{% csrf_token %}{% include "web/fields.html" %}<button class="main">{% translate "Create it" %}</button></form>
+<p><a class="back" href="{% url 'web:settings' %}">{% translate "Settings" %}</a></p>
+{% endblock %}

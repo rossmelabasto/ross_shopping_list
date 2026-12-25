@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Not available" %}{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+{% if status == 404 %}<h1>{% translate "This page does not exist" %}</h1><p>{% translate "It may have been deleted, or belong to a household you are not in." %}</p>
+{% elif status == 403 %}<h1>{% translate "You need an invitation" %}</h1><p>{% translate "Ask someone in the household to send you a link." %}</p>
+{% elif status == 429 %}<h1>{% translate "Too many attempts" %}</h1><p>{% translate "Try again later." %}</p>
+{% else %}<h1>{% translate "Something failed on our side" %}</h1><p>{% translate "Try again in a moment." %}</p>{% endif %}
+<p><a class="back" href="/">{% translate "Go to the start" %}</a></p>
+{% endblock %}

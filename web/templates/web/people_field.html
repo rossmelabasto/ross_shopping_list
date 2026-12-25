@@ -1,0 +1,8 @@
+<fieldset class="field">
+  <legend>{{ field.label }}</legend>
+  <div class="checks">
+    {% for option in field %}
+    <label class="check">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>

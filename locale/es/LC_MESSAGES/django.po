@@ -1,0 +1,533 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Spanish"
+msgstr "Español"
+
+msgid "Too many attempts. Try again later."
+msgstr "Demasiados intentos. Prueba más tarde."
+
+msgid "The request is not valid."
+msgstr "La petición no es válida."
+
+msgid "It does not exist."
+msgstr "No existe."
+
+msgid "Wrong username or password."
+msgstr "Usuario o contraseña incorrectos."
+
+msgid "Your role in this household does not allow this."
+msgstr "Tu rol en este hogar no permite hacer esto."
+
+msgid "It does not exist in this household."
+msgstr "No existe en este hogar."
+
+msgid "That id is already in use. Generate another one."
+msgstr "Ese id ya está en uso. Genera otro."
+
+msgid "A household needs at least one owner."
+msgstr "Un hogar necesita al menos una persona que lo administre."
+
+msgid "You already belong to this household."
+msgstr "Ya perteneces a este hogar."
+
+msgid "Someone deleted it."
+msgstr "Alguien lo borró."
+
+msgid "This invitation was already used or has expired. Ask for a new one."
+msgstr "Esta invitación ya se usó o venció. Pide una nueva."
+
+msgid "The cursor is too old. Read everything again, without a cursor."
+msgstr "El cursor es demasiado viejo. Lee todo de nuevo, sin cursor."
+
+msgid "Someone changed it first. Read it again and repeat your change."
+msgstr "Alguien lo cambió antes. Míralo otra vez y repite tu cambio."
+
+msgid "Owner"
+msgstr "Administra el hogar"
+
+msgid "Member"
+msgstr "Puede comprar y agregar"
+
+msgid "Can only look"
+msgstr "Solo puede mirar"
+
+msgid "To buy"
+msgstr "Por comprar"
+
+msgid "To deliver"
+msgstr "Por entregar"
+
+msgid "Done"
+msgstr "Hechas"
+
+msgid "added"
+msgstr "agregó"
+
+msgid "changed"
+msgstr "cambió"
+
+msgid "bought"
+msgstr "compró"
+
+msgid "delivered"
+msgstr "entregó"
+
+msgid "put back on the list"
+msgstr "volvió a poner en la lista"
+
+msgid "deleted"
+msgstr "borró"
+
+msgid "sent a late change that was not applied to"
+msgstr "envió tarde un cambio que no se aplicó a"
+
+msgid "also bought"
+msgstr "también compró"
+
+msgid "joined"
+msgstr "se unió"
+
+msgid "left"
+msgstr "salió"
+
+#, python-format
+msgid "Write between 1 and %(limit)s characters."
+msgstr "Escribe entre 1 y %(limit)s caracteres."
+
+msgid "Someone there is not in this household."
+msgstr "Alguna de esas personas no está en este hogar."
+
+msgid "That list is not in this household."
+msgstr "Esa lista no está en este hogar."
+
+msgid "That person already has an account or has left."
+msgstr "Esa persona ya tiene cuenta o ya salió."
+
+msgid "The cursor is not valid."
+msgstr "El cursor no es válido."
+
+msgid "That operation id was already used for another change."
+msgstr "Ese id de operación ya se usó para otro cambio."
+
+msgid "Important"
+msgstr "Importante"
+
+msgid "Who"
+msgstr "Para quién"
+
+msgid "What do we need?"
+msgstr "¿Qué hace falta?"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "No list"
+msgstr "Sin lista"
+
+msgid "Name of the list"
+msgstr "Nombre de la lista"
+
+msgid "What goes in it"
+msgstr "Qué lleva"
+
+msgid "One thing per line."
+msgstr "Una cosa por línea."
+
+msgid "At most 100 things at a time."
+msgstr "Como máximo 100 cosas a la vez."
+
+msgid "One of the lines is too long."
+msgstr "Una de las líneas es demasiado larga."
+
+msgid "Name of the household"
+msgstr "Nombre del hogar"
+
+msgid "Home"
+msgstr "Casa"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Can"
+msgstr "Puede"
+
+msgid "Your name"
+msgstr "Tu nombre"
+
+msgid "Skip to the content"
+msgstr "Saltar al contenido"
+
+msgid "Sections"
+msgstr "Secciones"
+
+msgid "Shopping"
+msgstr "Compras"
+
+msgid "People"
+msgstr "Personas"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+#, python-format
+msgid "Shopping for %(name)s"
+msgstr "Compras de %(name)s"
+
+msgid "Add"
+msgstr "Agregar"
+
+msgid "For whom, which list, important"
+msgstr "Para quién, en qué lista, importante"
+
+msgid "Lists"
+msgstr "Listas"
+
+msgid "Stage"
+msgstr "Etapa"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Everything"
+msgstr "Todo"
+
+msgid "For me"
+msgstr "Para mí"
+
+#, python-format
+msgid "For %(name)s"
+msgstr "Para %(name)s"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "New list"
+msgstr "Nueva lista"
+
+#, python-format
+msgid "%(bought)s to deliver, %(delivered)s done, %(total)s in total"
+msgstr "%(bought)s por entregar, %(delivered)s hechas, %(total)s en total"
+
+msgid "This list is empty. Choose it when adding something."
+msgstr "Esta lista está vacía. Elígela al agregar algo."
+
+msgid "Nothing to buy."
+msgstr "No hay nada por comprar."
+
+msgid "Nothing waiting to be delivered."
+msgstr "No hay nada por entregar."
+
+msgid "Nothing done yet."
+msgstr "Todavía no hay nada hecho."
+
+#, python-format
+msgid "The last %(done_shown)s. Older ones are in the history."
+msgstr "Las últimas %(done_shown)s. Las anteriores están en el historial."
+
+msgid "Not available"
+msgstr "No disponible"
+
+msgid "This page does not exist"
+msgstr "Esta página no existe"
+
+msgid "It may have been deleted, or belong to a household you are not in."
+msgstr "Puede que la hayan borrado, o que sea de un hogar en el que no estás."
+
+msgid "You need an invitation"
+msgstr "Necesitas una invitación"
+
+msgid "Ask someone in the household to send you a link."
+msgstr "Pide a alguien del hogar que te mande un enlace."
+
+msgid "Too many attempts"
+msgstr "Demasiados intentos"
+
+msgid "Try again later."
+msgstr "Prueba más tarde."
+
+msgid "Something failed on our side"
+msgstr "Algo falló de nuestro lado"
+
+msgid "Try again in a moment."
+msgstr "Prueba de nuevo en un momento."
+
+msgid "Go to the start"
+msgstr "Ir al inicio"
+
+msgid "Nothing yet."
+msgstr "Todavía nada."
+
+msgid "Pages"
+msgstr "Páginas"
+
+msgid "Newer"
+msgstr "Más nuevos"
+
+msgid "Older"
+msgstr "Más viejos"
+
+msgid "Your households"
+msgstr "Tus hogares"
+
+msgid "Create another one"
+msgstr "Crear otro"
+
+msgid "Invitation"
+msgstr "Invitación"
+
+msgid "This link no longer works"
+msgstr "Este enlace ya no sirve"
+
+msgid "It was already used or has expired. Ask for a new one."
+msgstr "Ya se usó o venció. Pide uno nuevo."
+
+#, python-format
+msgid "Join %(name)s"
+msgstr "Unirte a %(name)s"
+
+#, python-format
+msgid "You will join as %(name)s."
+msgstr "Vas a entrar como %(name)s."
+
+msgid "Join"
+msgstr "Unirme"
+
+msgid "You will share the shopping lists of this household."
+msgstr "Vas a compartir las listas de compras de este hogar."
+
+msgid "Create an account"
+msgstr "Crear una cuenta"
+
+msgid "I already have one"
+msgstr "Ya tengo una"
+
+msgid "Back to shopping"
+msgstr "Volver a las compras"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "What happened"
+msgstr "Qué pasó"
+
+msgid "Delete it"
+msgstr "Borrar"
+
+#, python-format
+msgid "%(name)s bought and delivered it"
+msgstr "Lo compró y entregó %(name)s"
+
+#, python-format
+msgid "%(buyer)s bought it, %(name)s delivered it"
+msgstr "Lo compró %(buyer)s y lo entregó %(name)s"
+
+#, python-format
+msgid "%(name)s bought it"
+msgstr "Lo compró %(name)s"
+
+#, python-format
+msgid "Bought: %(thing)s"
+msgstr "Comprado: %(thing)s"
+
+msgid "Bought"
+msgstr "Comprado"
+
+#, python-format
+msgid "Delivered: %(thing)s"
+msgstr "Entregado: %(thing)s"
+
+msgid "Delivered"
+msgstr "Entregado"
+
+#, python-format
+msgid "Buy again: %(thing)s"
+msgstr "Comprar otra vez: %(thing)s"
+
+msgid "Buy again"
+msgstr "Otra vez"
+
+msgid "Create list"
+msgstr "Crear lista"
+
+msgid "Delete the list"
+msgstr "Borrar la lista"
+
+msgid "Everything in it is deleted too."
+msgstr "También se borra todo lo que tiene dentro."
+
+msgid "Yes, delete it"
+msgstr "Sí, borrarla"
+
+msgid "Sign in"
+msgstr "Entrar"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "New household"
+msgstr "Nuevo hogar"
+
+msgid "A household is the group of people who share the shopping. You can invite them afterwards."
+msgstr "Un hogar es el grupo de personas que comparten las compras. Después puedes invitarlas."
+
+msgid "Create it"
+msgstr "Crearlo"
+
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+msgid "Send this link. It works once, for seven days, and is not shown again."
+msgstr "Manda este enlace. Sirve una sola vez, durante siete días, y no se vuelve a mostrar."
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+msgid "(you)"
+msgstr "(tú)"
+
+msgid "without an account"
+msgstr "sin cuenta"
+
+#, python-format
+msgid "Change %(name)s"
+msgstr "Cambiar a %(name)s"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Role"
+msgstr "Rol"
+
+msgid "Invite to have an account"
+msgstr "Invitar a tener cuenta"
+
+msgid "Leave this household"
+msgstr "Salir de este hogar"
+
+msgid "Remove from the household"
+msgstr "Quitar del hogar"
+
+msgid "Invite someone"
+msgstr "Invitar a alguien"
+
+msgid "Create a link"
+msgstr "Crear enlace"
+
+msgid "Waiting for an answer"
+msgstr "Esperando respuesta"
+
+#, python-format
+msgid "Until %(date)s"
+msgstr "Hasta el %(date)s"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Add someone without an account"
+msgstr "Agregar a alguien sin cuenta"
+
+msgid "You can assign things to them. They can get an account later."
+msgstr "Puedes asignarle cosas. Más adelante puede tener su cuenta."
+
+msgid "Change household"
+msgstr "Cambiar de hogar"
+
+msgid "On this device"
+msgstr "En este dispositivo"
+
+msgid "Text size"
+msgstr "Tamaño de letra"
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Your account"
+msgstr "Tu cuenta"
+
+msgid "Connected apps"
+msgstr "Aplicaciones conectadas"
+
+#, python-format
+msgid "Last used %(date)s"
+msgstr "Último uso: %(date)s"
+
+msgid "Never used"
+msgstr "Sin usar"
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Sign out"
+msgstr "Salir"
+
+#, python-format
+msgid "To join %(name)s."
+msgstr "Para unirte a %(name)s."
+
+msgid "Create the account"
+msgstr "Crear la cuenta"
+
+msgid "Write what we need."
+msgstr "Escribe qué hace falta."
+
+#, python-format
+msgid "Added: %(thing)s"
+msgstr "Agregado: %(thing)s"
+
+#, python-format
+msgid "Back on the list: %(thing)s"
+msgstr "De vuelta en la lista: %(thing)s"
+
+#, python-format
+msgid "It was already done: %(thing)s"
+msgstr "Ya estaba hecho: %(thing)s"
+
+msgid "Someone changed this at the same time and their version was kept. Check it."
+msgstr "Alguien cambió esto al mismo tiempo y quedó su versión. Revísalo."
+
+msgid "Saved."
+msgstr "Guardado."
+
+#, python-format
+msgid "Deleted: %(thing)s"
+msgstr "Borrado: %(thing)s"
+
+#, python-format
+msgid "New list: %(thing)s"
+msgstr "Nueva lista: %(thing)s"
+
+msgid "Same as the device"
+msgstr "Como el dispositivo"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Very large"
+msgstr "Muy grande"
+
+msgid "Password changed. Sign in again on your other devices."
+msgstr "Contraseña cambiada. Vuelve a entrar en tus otros dispositivos."

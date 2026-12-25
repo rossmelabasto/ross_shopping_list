@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "History" %}{% endblock %}
+{% block content %}
+<h1>{% translate "History" %}</h1>
+{% include "web/events.html" with events=page %}
+{% if page.has_other_pages %}
+<nav class="pages" aria-label="{% translate 'Pages' %}">
+  {% if page.has_previous %}<a class="button" href="?page={{ page.previous_page_number }}">{% translate "Newer" %}</a>{% endif %}
+  {% if page.has_next %}<a class="button" href="?page={{ page.next_page_number }}">{% translate "Older" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Create an account" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Create an account" %}</h1>
+{% if invitation %}<p>{% blocktranslate with name=invitation.household.name %}To join {{ name }}.{% endblocktranslate %}</p>{% endif %}
+<form class="stack" method="post">{% csrf_token %}{% include "web/fields.html" %}<button class="main">{% translate "Create the account" %}</button></form>
+{% include "web/language.html" %}
+{% endblock %}

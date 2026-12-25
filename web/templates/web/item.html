@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{{ item.text }}{% endblock %}
+{% block content %}
+<p><a class="back" href="{% url 'web:board' household.pk %}">{% translate "Back to shopping" %}</a></p>
+<h1>{{ item.text }}</h1>
+{% if member.can_edit %}
+<form class="stack" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ item.version }}">
+  {% include "web/fields.html" %}
+  <button class="main">{% translate "Save" %}</button>
+</form>
+{% endif %}
+<h2>{% translate "What happened" %}</h2>
+{% include "web/events.html" %}
+{% if member.can_edit %}
+<form class="danger-zone" method="post" action="{% url 'web:delete-item' household.pk item.pk %}">
+  {% csrf_token %}<button class="danger">{% translate "Delete it" %}</button>
+</form>
+{% endif %}
+{% endblock %}

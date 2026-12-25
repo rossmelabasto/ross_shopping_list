@@ -1,0 +1,75 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "People" %}{% endblock %}
+{% block content %}
+<h1>{% translate "People" %}</h1>
+{% if invitation_url %}
+<div class="notice success">
+  <label for="invitation-url">{% translate "Send this link. It works once, for seven days, and is not shown again." %}</label>
+  <input id="invitation-url" readonly value="{{ invitation_url }}">
+  <button type="button" class="main" data-copy="invitation-url" data-copied="{% translate 'Copied' %}" hidden>{% translate "Copy link" %}</button>
+</div>
+{% endif %}
+<ul class="people">
+  {% for p in people %}
+  <li>
+    <div>
+      <span class="person c{{ p.color }}">{{ p.name }}</span>{% if p == member %} {% translate "(you)" %}{% endif %}
+      <p class="hint">{{ p.get_role_display }}{% if not p.user_id %} · {% translate "without an account" %}{% endif %}</p>
+    </div>
+    {% if member.is_owner or p == member %}
+    <details>
+      <summary aria-label="{% blocktranslate with name=p.name %}Change {{ name }}{% endblocktranslate %}">{% translate "Change" %}</summary>
+      <form class="stack" method="post" action="{% url 'web:person' household.pk p.pk %}">
+        {% csrf_token %}
+        <p class="field"><label for="name-{{ p.pk }}">{% translate "Name" %}</label><input id="name-{{ p.pk }}" name="name" value="{{ p.name }}" maxlength="40" required></p>
+        {% if member.is_owner and p.user_id %}
+        <p class="field"><label for="role-{{ p.pk }}">{% translate "Role" %}</label>
+          <select id="role-{{ p.pk }}" name="role">{% for value, label in roles %}<option value="{{ value }}"{% if value == p.role %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></p>
+        {% endif %}
+        <button>{% translate "Save" %}</button>
+      </form>
+      {% if member.is_owner and not p.user_id %}
+      <form method="post" action="{% url 'web:invite' household.pk %}">
+        {% csrf_token %}<input type="hidden" name="role" value="{{ p.role }}"><input type="hidden" name="member" value="{{ p.pk }}">
+        <button>{% translate "Invite to have an account" %}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'web:remove-person' household.pk p.pk %}">
+        {% csrf_token %}
+        <button class="danger">{% if p == member %}{% translate "Leave this household" %}{% else %}{% translate "Remove from the household" %}{% endif %}</button>
+      </form>
+    </details>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if member.is_owner %}
+<h2>{% translate "Invite someone" %}</h2>
+<form class="inline" method="post" action="{% url 'web:invite' household.pk %}">
+  {% csrf_token %}
+  <p class="field"><label for="id_role">{% translate "Role" %}</label>{{ invite_form.role }}</p>
+  <button class="main">{% translate "Create a link" %}</button>
+</form>
+{% if invitations %}
+<h3>{% translate "Waiting for an answer" %}</h3>
+<ul class="people">
+  {% for invitation in invitations %}
+  <li>
+    <div>{% if invitation.member %}{{ invitation.member.name }}{% else %}{{ invitation.get_role_display }}{% endif %}
+      <p class="hint">{% blocktranslate with date=invitation.expires_at|date:"SHORT_DATE_FORMAT" %}Until {{ date }}{% endblocktranslate %}</p></div>
+    <form method="post" action="{% url 'web:revoke' household.pk invitation.pk %}">{% csrf_token %}<button>{% translate "Cancel" %}</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+<h2>{% translate "Add someone without an account" %}</h2>
+<p class="hint">{% translate "You can assign things to them. They can get an account later." %}</p>
+<form class="inline" method="post" action="{% url 'web:add-person' household.pk %}">
+  {% csrf_token %}
+  <p class="field"><label for="id_name">{{ person_form.name.label }}</label>{{ person_form.name }}</p>
+  <button>{% translate "Add" %}</button>
+</form>
+{% endif %}
+<p><a class="back" href="{% url 'web:home' %}?all">{% translate "Change household" %}</a></p>
+{% endblock %}

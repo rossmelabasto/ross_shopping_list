@@ -1,0 +1,23 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% if list %}{{ list.title }}{% else %}{% translate "New list" %}{% endif %}{% endblock %}
+{% block content %}
+<p><a class="back" href="{% url 'web:board' household.pk %}">{% translate "Back to shopping" %}</a></p>
+<h1>{% if list %}{{ list.title }}{% else %}{% translate "New list" %}{% endif %}</h1>
+<form class="stack" method="post">
+  {% csrf_token %}
+  {% if list %}<input type="hidden" name="version" value="{{ list.version }}">{% endif %}
+  {% include "web/fields.html" %}
+  <button class="main">{% if list %}{% translate "Save" %}{% else %}{% translate "Create list" %}{% endif %}</button>
+</form>
+{% if list and member.can_edit %}
+<form class="danger-zone" method="post" action="{% url 'web:delete-list' household.pk list.pk %}">
+  {% csrf_token %}
+  <details>
+    <summary>{% translate "Delete the list" %}</summary>
+    <p>{% translate "Everything in it is deleted too." %}</p>
+    <button class="danger">{% translate "Yes, delete it" %}</button>
+  </details>
+</form>
+{% endif %}
+{% endblock %}

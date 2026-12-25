@@ -1,0 +1,9 @@
+{% load i18n %}<ol class="events">
+  {% for event in events %}
+  <li>
+    <time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"SHORT_DATETIME_FORMAT" }}</time>
+    <span><span class="person c{{ event.actor.color }}">{{ event.actor.name }}</span> {{ event.get_kind_display }}{% if event.subject_id != event.actor.pk %} <strong>{{ event.subject_text }}</strong>{% endif %}{% if event.detail.text %}: {{ event.detail.text }}{% elif event.detail.title %}: {{ event.detail.title }}{% endif %}</span>
+  </li>
+  {% empty %}<li>{% translate "Nothing yet." %}</li>
+  {% endfor %}
+</ol>

@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Invitation" %}{% endblock %}
+{% block content %}
+{% if not invitation %}
+<h1>{% translate "This link no longer works" %}</h1>
+<p>{% translate "It was already used or has expired. Ask for a new one." %}</p>
+{% else %}
+<h1>{% blocktranslate with name=invitation.household.name %}Join {{ name }}{% endblocktranslate %}</h1>
+{% if user.is_authenticated %}
+<p>{% blocktranslate with name=user.display_name %}You will join as {{ name }}.{% endblocktranslate %}</p>
+<form method="post">{% csrf_token %}<button class="main">{% translate "Join" %}</button></form>
+{% else %}
+<p>{% translate "You will share the shopping lists of this household." %}</p>
+<p class="actions">
+  <a class="button main" href="{% url 'web:signup' %}?invitation={{ token|urlencode }}">{% translate "Create an account" %}</a>
+  <a class="button" href="{% url 'web:login' %}?next={{ request.path|urlencode }}">{% translate "I already have one" %}</a>
+</p>
+{% endif %}
+{% endif %}
+{% endblock %}

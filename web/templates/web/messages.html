@@ -1,0 +1,13 @@
+{% load i18n %}<div id="status" role="status"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for message in messages %}
+  <div class="notice {{ message.level_tag }}">
+    <p>{{ message }}</p>
+    {% if message.extra_tags and household %}
+    <form method="post" action="{% url 'web:set-state' household.pk message.extra_tags %}{% querystring seq=None %}" hx-post="{% url 'web:set-state' household.pk message.extra_tags %}{% querystring seq=None %}" hx-target="#board">
+      {% csrf_token %}
+      <button class="quiet" name="state" value="pending">{% translate "Undo" %}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>

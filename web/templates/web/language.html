@@ -1,0 +1,9 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<form class="inline" method="post" action="{% url 'set_language' %}">
+  {% csrf_token %}
+  <p class="field"><label for="language">Idioma / Language</label>
+    <select id="language" name="language" data-submit>
+      <option value="es" lang="es"{% if LANGUAGE_CODE == "es" %} selected{% endif %}>Español</option>
+      <option value="en" lang="en"{% if LANGUAGE_CODE == "en" %} selected{% endif %}>English</option>
+    </select></p>
+  <noscript><button>OK</button></noscript>
+</form>

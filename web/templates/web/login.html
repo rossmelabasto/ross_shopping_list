@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Sign in" %}</h1>
+<form class="stack" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include "web/fields.html" %}<button class="main">{% translate "Sign in" %}</button></form>
+{% if signup_open %}<p><a class="back" href="{% url 'web:signup' %}">{% translate "Create an account" %}</a></p>{% endif %}
+{% include "web/language.html" %}
+{% endblock %}

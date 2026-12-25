@@ -1,0 +1,74 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Shopping" %}{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">{% blocktranslate with name=household.name %}Shopping for {{ name }}{% endblocktranslate %}</h1>
+{% if member.can_edit %}
+<form class="add" id="add" method="post" action="{% url 'web:add-item' household.pk %}{% querystring %}" hx-post="{% url 'web:add-item' household.pk %}" hx-target="#board">
+  {% csrf_token %}
+  <label for="id_text">{{ form.text.label }}</label>
+  <div class="add-line">
+    <input id="id_text" name="text" maxlength="200" required autocomplete="off" enterkeyhint="done">
+    <button class="main">{% translate "Add" %}</button>
+  </div>
+  <details>
+    <summary>{% translate "For whom, which list, important" %}</summary>
+    <div class="options">
+      {% include "web/people_field.html" with field=form.assignees only %}
+      <p class="field"><label for="id_list">{{ form.list.label }}</label>{{ form.list }}</p>
+      <label class="check">{{ form.important }} <span>{{ form.important.label }}</span></label>
+    </div>
+  </details>
+</form>
+{% endif %}
+{% partialdef board inline %}
+<section id="board" aria-label="{% translate 'Lists' %}" hx-get="{% url 'web:board' household.pk %}?tab={{ tab }}&amp;who={{ person.pk|default:'' }}&amp;seq={{ household.seq }}" hx-trigger="every 20s">
+  {% if request.headers.hx_request %}{% include "web/messages.html" with oob=True %}{% endif %}
+  <nav class="tabs" aria-label="{% translate 'Stage' %}">
+    {% for value, label, count in tabs %}
+    <a href="{% url 'web:board' household.pk %}?tab={{ value }}&amp;who={{ person.pk|default:'' }}"{% if value == tab %} aria-current="page"{% endif %}><span>{{ label }}</span> <b>{{ count }}</b></a>
+    {% endfor %}
+  </nav>
+  <div class="tools">
+    {% if people|length > 1 %}
+    <form class="filter" method="get" action="{% url 'web:board' household.pk %}">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <label for="who">{% translate "Show" %}</label>
+      <select id="who" name="who" data-submit>
+        <option value="">{% translate "Everything" %}</option>
+        {% for p in people %}
+        <option value="{{ p.pk }}"{% if p == person %} selected{% endif %}>{% if p == member %}{% translate "For me" %}{% else %}{% blocktranslate with name=p.name %}For {{ name }}{% endblocktranslate %}{% endif %}</option>
+        {% endfor %}
+      </select>
+      <noscript><button>{% translate "Apply" %}</button></noscript>
+    </form>
+    {% endif %}
+    {% if member.can_edit %}<a class="button" href="{% url 'web:new-list' household.pk %}">{% translate "New list" %}</a>{% endif %}
+  </div>
+  {% if loose %}
+  <ul class="items">{% for item in loose %}{% include "web/item_row.html" %}{% endfor %}</ul>
+  {% endif %}
+  {% for group in groups %}
+  <section class="group" aria-labelledby="list-{{ group.row.pk }}">
+    <div class="group-head">
+      <h2 id="list-{{ group.row.pk }}">{% if member.can_edit %}<a href="{% url 'web:list' household.pk group.row.pk %}">{{ group.row.title }}</a>{% else %}{{ group.row.title }}{% endif %}</h2>
+      {% if group.row.important %}<span class="important">{% translate "Important" %}</span>{% endif %}
+      {% if group.total %}
+      <progress max="100" value="{{ group.percent }}" aria-labelledby="list-{{ group.row.pk }}">{{ group.percent }}%</progress>
+      <p>{% blocktranslate with bought=group.bought delivered=group.delivered total=group.total %}{{ bought }} to deliver, {{ delivered }} done, {{ total }} in total{% endblocktranslate %}</p>
+      {% else %}
+      <p>{% translate "This list is empty. Choose it when adding something." %}</p>
+      {% endif %}
+    </div>
+    <ul class="items">{% for item in group.items %}{% include "web/item_row.html" %}{% endfor %}</ul>
+  </section>
+  {% endfor %}
+  {% if not loose and not groups %}
+  <p class="empty">{% if tab == "pending" %}{% translate "Nothing to buy." %}{% elif tab == "bought" %}{% translate "Nothing waiting to be delivered." %}{% else %}{% translate "Nothing done yet." %}{% endif %}</p>
+  {% endif %}
+  {% if tab == "delivered" and loose|length|add:groups|length %}
+  <p class="hint">{% blocktranslate %}The last {{ done_shown }}. Older ones are in the history.{% endblocktranslate %}</p>
+  {% endif %}
+</section>
+{% endpartialdef %}
+{% endblock %}

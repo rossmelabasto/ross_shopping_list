@@ -9,7 +9,8 @@ import sys
 import pytest
 from django.conf import settings as current
 from django.core.management import call_command
-from django.db import DatabaseError
+from django.db import DatabaseError, connection
+from django.db.migrations.recorder import MigrationRecorder
 from django.test import Client
 
 from ops.logs import JsonFormatter
@@ -86,6 +87,12 @@ def test_not_ready_with_migrations_pending(db, monkeypatch, rf):
     )
     response = PlatformEndpointsMiddleware(lambda request: None)(rf.get("/readyz"))  # type: ignore[arg-type,return-value]
     assert response.status_code == 503
+
+
+def test_the_previous_release_stays_ready_after_the_next_migrations(db, rf):
+    MigrationRecorder(connection).record_applied("shopping", "9999_from_the_next_release")
+    response = PlatformEndpointsMiddleware(lambda request: None)(rf.get("/readyz"))  # type: ignore[arg-type,return-value]
+    assert response.status_code == 200
 
 
 def test_metrics_need_their_token(client, home, settings):

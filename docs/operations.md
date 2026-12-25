@@ -86,7 +86,7 @@ JSON, one object per line, on stdout. Every request writes one line:
 {"time": "2026-12-24T23:10:04.123+00:00", "level": "INFO", "logger": "request", "message": "GET /api/v1/households/<uuid:household_id>/items 200", "method": "GET", "route": "/api/v1/households/<uuid:household_id>/items", "status": 200, "duration_ms": 8.4, "request_id": "0b0f…", "user_id": 3}
 ```
 
-The route is logged, not the address, because invitation links carry a secret. `X-Request-ID` is accepted from the proxy if it looks like an id, generated otherwise, and returned in the response. Probes and scrapes are not logged.
+The route is logged, not the address, because invitation links carry a secret. `X-Request-ID` is accepted from the proxy if it looks like an id, generated otherwise, and returned in the response. Probes and scrapes are not logged, except a failed `/readyz`.
 
 ## Metrics
 
@@ -106,4 +106,4 @@ Everything is in PostgreSQL: `pg_dump` is a complete backup. `SECRET_KEY` is not
 
 ## Resources
 
-Starting point, to be adjusted with your own measurements: requests of 100m CPU and 192 MiB, limit of 384 MiB.
+One replica used 85 MiB after a few pages and 98 MiB under the load described in the README. Starting point, to be adjusted with your own measurements: requests of 100m CPU and 192 MiB, limit of 384 MiB.

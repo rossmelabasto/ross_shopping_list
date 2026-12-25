@@ -4,7 +4,7 @@ Shopping lists for the people you live with. Each thing goes from "to buy" to "t
 
 A Django API with a web client, made for two hard cases: phones that lose signal inside the supermarket, and people who want large letters and one button.
 
-<!-- screenshots -->
+![The list on a phone, in the dark and light themes](docs/images/phone.png)
 
 ## Try it
 
@@ -55,9 +55,19 @@ uv run pytest -m e2e                           # two people in a real browser
 - **Permissions.** Every endpoint with every role, and every address with ids from another household.
 - **Constant queries.** The same limit of queries with 2 rows and with 40.
 
-The tests were checked by breaking the code on purpose, including the lock, the operation ids, the conflict rules and the household filters. That found a weak one: the test of the concurrent reader passed without the upper bound it was meant to protect, until it also tried small pages.
+The tests were checked by breaking the code on purpose, including the lock, the operation ids, the conflict rules and the household filters. That found a weak one: the test of the concurrent reader passed without the upper bound it was meant to protect, until it cut the page at every possible place.
 
-<!-- numbers -->
+## Measured
+
+One container on a laptop (Core Ultra 7 255HX, PostgreSQL in another container, a busy machine), six devices for 10 seconds, each one sending a change, pulling and listing in a loop. It says that the design is not slow for a family, and nothing about capacity.
+
+| p50 / p95, ms | Six households | Six devices in one household |
+| --- | --- | --- |
+| Send a change | 29 / 50 | 50 / 84 |
+| Pull changes | 16 / 31 | 21 / 34 |
+| List what is left to buy | 15 / 29 | 16 / 30 |
+
+The second column shows the price of the lock: writes in one household wait for each other. The container used 98 MiB, and the image is 295 MB.
 
 ## Run it on a server
 

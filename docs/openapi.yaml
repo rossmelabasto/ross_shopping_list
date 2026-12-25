@@ -1,0 +1,2073 @@
+openapi: 3.0.3
+info:
+  title: ross_shopping_list API
+  version: 1.0.0
+  description: Shopping lists shared by a household. See docs/api.md for the sync
+    rules.
+paths:
+  /api/v1/auth/tokens:
+    get:
+      operationId: auth_tokens_list
+      description: Devices where you are signed in.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - auth
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTokenList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: auth_tokens_create
+      description: Sign in on a device.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewToken'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/auth/tokens/{token_id}:
+    delete:
+      operationId: auth_tokens_destroy
+      description: Sign out of a device.
+      parameters:
+      - in: path
+        name: token_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - auth
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households:
+    get:
+      operationId: households_list
+      description: The households you belong to.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMembershipList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_create
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseholdWriteRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}:
+    get:
+      operationId: households_retrieve
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    patch:
+      operationId: households_partial_update
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedHouseholdWriteRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    delete:
+      operationId: households_destroy
+      description: Deletes the household and everything in it, for good.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/history:
+    get:
+      operationId: households_history_list
+      description: What happened, newest first.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: An item, a list or a member.
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/invitations:
+    get:
+      operationId: households_invitations_list
+      description: Invitations that nobody has accepted yet.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInvitationList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_invitations_create
+      description: Creates a link that works once, for seven days.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreateRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewInvitation'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/invitations/{invitation_id}:
+    delete:
+      operationId: households_invitations_destroy
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/items:
+    get:
+      operationId: households_items_list
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: string
+          format: uuid
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: list
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: loose
+        schema:
+          type: boolean
+        description: Only items outside of any list.
+      - in: query
+        name: state
+        schema:
+          enum:
+          - pending
+          - bought
+          - delivered
+          type: string
+          minLength: 1
+        description: |-
+          * `pending` - To buy
+          * `bought` - To deliver
+          * `delivered` - Done
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_items_create
+      description: Answers 200 with the existing item when the id was already created.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemCreateWithIdRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/items/{item_id}:
+    get:
+      operationId: households_items_retrieve
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    patch:
+      operationId: households_items_partial_update
+      description: Changes any field. Setting `state` records who did it and when.
+      parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: The ETag you have, or *.
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItemPatchRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    delete:
+      operationId: households_items_destroy
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: The ETag you have, or *.
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/lists:
+    get:
+      operationId: households_lists_list
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedListList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_lists_create
+      description: Answers 200 with the existing list when the id was already created.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListCreateWithIdRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/lists/{list_id}:
+    get:
+      operationId: households_lists_retrieve
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    patch:
+      operationId: households_lists_partial_update
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: The ETag you have, or *.
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedListPatchRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/List'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    delete:
+      operationId: households_lists_destroy
+      description: Deletes the list and its items.
+      parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: The ETag you have, or *.
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: list_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/members:
+    get:
+      operationId: households_members_list
+      description: |-
+        Base of everything under /households/{household_id}/.
+
+        It finds the member before running the endpoint: nobody else gets past this point, and the
+        endpoints only query through `self.household`.
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMemberList'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_members_create
+      description: Adds someone without an account, so that things can be assigned
+        to them.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberCreateRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/members/{member_id}:
+    patch:
+      operationId: households_members_partial_update
+      description: Owners change anyone. Others change their own name and color.
+      parameters:
+      - in: header
+        name: If-Match
+        schema:
+          type: string
+        description: The ETag you have, or *.
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMemberPatchRequest'
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    delete:
+      operationId: households_members_destroy
+      description: Owners remove anyone. Others can leave.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: member_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/households/{household_id}/sync:
+    get:
+      operationId: households_sync_retrieve
+      description: What changed since the cursor. Without one, everything.
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          maxLength: 60
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: limit
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 200
+      tags:
+      - households
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pull'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+    post:
+      operationId: households_sync_create
+      description: |-
+        Sends what a device changed while offline. Safe to repeat. Answers one result per
+        operation, in the same order.
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushResult'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/invitations/accept:
+    post:
+      operationId: invitations_accept_create
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAcceptRequest'
+        required: true
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+  /api/v1/me:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - token: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+        4XX:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Problem
+components:
+  schemas:
+    Change:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ChangeTypeEnum'
+        id:
+          type: string
+          format: uuid
+        deleted:
+          type: boolean
+        member:
+          $ref: '#/components/schemas/Member'
+        list:
+          $ref: '#/components/schemas/List'
+        item:
+          $ref: '#/components/schemas/Item'
+      required:
+      - deleted
+      - id
+      - type
+    ChangeTypeEnum:
+      enum:
+      - member
+      - list
+      - item
+      type: string
+      description: |-
+        * `member` - member
+        * `list` - list
+        * `item` - item
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+        actor:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        subject_type:
+          $ref: '#/components/schemas/SubjectTypeEnum'
+        subject_id:
+          type: string
+          format: uuid
+        subject_text:
+          type: string
+          maxLength: 200
+        detail: {}
+      required:
+      - actor
+      - id
+      - kind
+      - subject_id
+      - subject_text
+      - subject_type
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - field
+    Household:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+    HouseholdWriteRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        member:
+          type: string
+          format: uuid
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - created_by
+      - expires_at
+      - id
+    InvitationAcceptRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - token
+    InvitationCreateRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          default: member
+        member:
+          type: string
+          format: uuid
+          description: Give an account to this person, who is already in the household.
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        list:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        text:
+          type: string
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          readOnly: true
+        important:
+          type: boolean
+          readOnly: true
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        bought_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        bought_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        delivered_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - assignees
+      - bought_at
+      - bought_by
+      - created_at
+      - created_by
+      - delivered_at
+      - delivered_by
+      - id
+      - important
+      - list
+      - state
+      - text
+      - updated_at
+      - version
+    ItemCreateWithIdRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        list:
+          type: string
+          format: uuid
+          nullable: true
+        important:
+          type: boolean
+          default: false
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: By default, the same people as its list.
+          maxItems: 100
+        id:
+          type: string
+          format: uuid
+          description: Choose it to be able to retry safely.
+      required:
+      - text
+    KindEnum:
+      enum:
+      - created
+      - edited
+      - bought
+      - delivered
+      - reopened
+      - deleted
+      - conflict
+      - bought_twice
+      - joined
+      - left
+      type: string
+      description: |-
+        * `created` - added
+        * `edited` - changed
+        * `bought` - bought
+        * `delivered` - delivered
+        * `reopened` - put back on the list
+        * `deleted` - deleted
+        * `conflict` - sent a late change that was not applied to
+        * `bought_twice` - also bought
+        * `joined` - joined
+        * `left` - left
+    List:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        important:
+          type: boolean
+          readOnly: true
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - assignees
+      - created_at
+      - created_by
+      - id
+      - important
+      - title
+      - updated_at
+      - version
+    ListCreateWithIdRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        important:
+          type: boolean
+          default: false
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        id:
+          type: string
+          format: uuid
+          description: Choose it to be able to retry safely.
+      required:
+      - title
+    LoginRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        device_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - device_name
+      - password
+      - username
+    Me:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - name
+      - username
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        color:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        has_account:
+          type: boolean
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - has_account
+      - id
+      - name
+      - version
+    MemberCreateRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        role:
+          allOf:
+          - $ref: '#/components/schemas/MemberCreateRoleEnum'
+          default: member
+      required:
+      - name
+    MemberCreateRoleEnum:
+      enum:
+      - member
+      - viewer
+      type: string
+      description: |-
+        * `member` - member
+        * `viewer` - viewer
+    Membership:
+      type: object
+      description: A household, as seen by one of its members.
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        member_id:
+          type: string
+          format: uuid
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - created_at
+      - id
+      - member_id
+      - name
+    NewInvitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        member:
+          type: string
+          format: uuid
+          nullable: true
+        created_by:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+        token:
+          type: string
+          description: Shown only now.
+        url:
+          type: string
+          format: uri
+          description: Link to accept it in a browser.
+      required:
+      - created_at
+      - created_by
+      - expires_at
+      - id
+      - token
+      - url
+    NewToken:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_used_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        token:
+          type: string
+          description: Shown only now.
+      required:
+      - created_at
+      - id
+      - last_used_at
+      - name
+      - token
+    OperationRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: A new one per change. Repeat it when retrying.
+        type:
+          $ref: '#/components/schemas/OperationTypeEnum'
+        target:
+          type: string
+          format: uuid
+          description: The id of the item or list.
+        at:
+          type: string
+          format: date-time
+          description: When the person did it.
+        base_version:
+          type: integer
+          minimum: 0
+          default: 0
+          description: The version the device had. 0 if it never got one from the
+            server.
+        cursor:
+          type: string
+          default: ''
+          description: 'For list.delete: the cursor the device had. Items it had not
+            seen are kept.'
+          maxLength: 60
+        data:
+          type: object
+          additionalProperties: {}
+          description: The same fields as in POST or PATCH.
+      required:
+      - at
+      - id
+      - target
+      - type
+    OperationResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        conflicts:
+          type: array
+          items:
+            type: string
+          description: Fields that kept the value someone else gave them.
+        code:
+          type: string
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+      required:
+      - code
+      - conflicts
+      - detail
+      - id
+      - status
+    OperationTypeEnum:
+      enum:
+      - item.create
+      - item.update
+      - item.delete
+      - list.create
+      - list.update
+      - list.delete
+      type: string
+      description: |-
+        * `item.create` - item.create
+        * `item.update` - item.update
+        * `item.delete` - item.delete
+        * `list.create` - list.create
+        * `list.update` - list.update
+        * `list.delete` - list.delete
+    PaginatedEventList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedInvitationList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+    PaginatedItemList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+    PaginatedListList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/List'
+    PaginatedMemberList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+    PaginatedMembershipList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membership'
+    PaginatedTokenList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Token'
+    PatchedHouseholdWriteRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+    PatchedItemPatchRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200
+        list:
+          type: string
+          format: uuid
+          nullable: true
+        important:
+          type: boolean
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        by:
+          type: string
+          format: uuid
+          description: Who bought or delivered it, if it was not you.
+    PatchedListPatchRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        important:
+          type: boolean
+        assignees:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+    PatchedMemberPatchRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        color:
+          type: integer
+          maximum: 5
+          minimum: 0
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+      required:
+      - code
+      - detail
+      - status
+      - title
+    Pull:
+      type: object
+      properties:
+        household:
+          $ref: '#/components/schemas/Household'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Change'
+        cursor:
+          type: string
+        has_more:
+          type: boolean
+      required:
+      - changes
+      - cursor
+      - has_more
+      - household
+    PushRequest:
+      type: object
+      description: Refuses unknown fields, so a typo is an error instead of a change
+        that never happened.
+      properties:
+        device:
+          type: string
+          format: uuid
+          description: Random id of this installation.
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationRequest'
+      required:
+      - device
+      - operations
+    PushResult:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperationResult'
+      required:
+      - results
+    RoleEnum:
+      enum:
+      - owner
+      - member
+      - viewer
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `member` - Member
+        * `viewer` - Can only look
+    StateEnum:
+      enum:
+      - pending
+      - bought
+      - delivered
+      type: string
+      description: |-
+        * `pending` - To buy
+        * `bought` - To deliver
+        * `delivered` - Done
+    StatusEnum:
+      enum:
+      - applied
+      - unchanged
+      - conflict
+      - rejected
+      type: string
+      description: |-
+        * `applied` - applied
+        * `unchanged` - unchanged
+        * `conflict` - conflict
+        * `rejected` - rejected
+    SubjectTypeEnum:
+      enum:
+      - item
+      - list
+      - member
+      type: string
+      description: |-
+        * `item` - Item
+        * `list` - List
+        * `member` - Member
+    Token:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_used_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - id
+      - last_used_at
+      - name
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    token:
+      type: http
+      scheme: bearer

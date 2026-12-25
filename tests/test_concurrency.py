@@ -153,7 +153,7 @@ def test_a_role_lost_while_waiting_counts(home):
         demoting.result()
 
 
-@pytest.mark.parametrize("limit", [3, 4, 5, 6, 200])
+@pytest.mark.parametrize("limit", range(1, 13))  # every place where the page can be cut
 def test_a_reader_never_skips_a_change_that_was_not_committed_yet(home, limit):
     """Changes land between the queries of a pull. The next pull has to bring them."""
     queries = iter(range(100))

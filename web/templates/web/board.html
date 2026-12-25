@@ -33,7 +33,7 @@
     {% if people|length > 1 %}
     <form class="filter" method="get" action="{% url 'web:board' household.pk %}">
       <input type="hidden" name="tab" value="{{ tab }}">
-      <label for="who">{% translate "Show" %}</label>
+      <label class="visually-hidden" for="who">{% translate "Show" %}</label>
       <select id="who" name="who" data-submit>
         <option value="">{% translate "Everything" %}</option>
         {% for p in people %}
@@ -55,7 +55,7 @@
       {% if group.row.important %}<span class="important">{% translate "Important" %}</span>{% endif %}
       {% if group.total %}
       <progress max="100" value="{{ group.percent }}" aria-labelledby="list-{{ group.row.pk }}">{{ group.percent }}%</progress>
-      <p>{% blocktranslate with bought=group.bought delivered=group.delivered total=group.total %}{{ bought }} to deliver, {{ delivered }} done, {{ total }} in total{% endblocktranslate %}</p>
+      <p>{% blocktranslate with bought=group.bought delivered=group.delivered total=group.total %}To deliver: {{ bought }}. Done: {{ delivered }}. Total: {{ total }}.{% endblocktranslate %}</p>
       {% else %}
       <p>{% translate "This list is empty. Choose it when adding something." %}</p>
       {% endif %}

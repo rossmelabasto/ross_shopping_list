@@ -1399,6 +1399,7 @@ components:
       - bought_twice
       - joined
       - left
+      - removed
       type: string
       description: |-
         * `created` - added
@@ -1411,6 +1412,7 @@ components:
         * `bought_twice` - also bought
         * `joined` - joined
         * `left` - left
+        * `removed` - removed
     List:
       type: object
       properties:

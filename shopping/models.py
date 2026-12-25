@@ -213,6 +213,7 @@ class Event(models.Model):
         BOUGHT_TWICE = "bought_twice", _("also bought")
         JOINED = "joined", _("joined")
         LEFT = "left", _("left")
+        REMOVED = "removed", _("removed")
 
     class Subject(models.TextChoices):
         ITEM = "item"

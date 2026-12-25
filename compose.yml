@@ -1,0 +1,50 @@
+# To try the app on one machine. For a server, change SECRET_KEY, the password of the database and
+# ALLOWED_HOSTS, put a proxy with TLS in front, and set HTTPS to true. See docs/operations.md.
+name: ross-shopping-list
+
+x-app: &app
+  build: .
+  image: ross-shopping-list
+  environment:
+    DATABASE_URL: postgresql://shopping:local@db:5432/shopping
+    SECRET_KEY: ${SECRET_KEY:-only-for-a-laptop-change-it-before-anything-else-000000}
+    ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    HTTPS: ${HTTPS:-false}
+    SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
+    TIME_ZONE: ${TIME_ZONE:-UTC}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shopping
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: shopping
+    volumes: [data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${DB_PORT:-15433}:5432"]
+    healthcheck:
+      # Over TCP: while it prepares an empty volume, the server only listens on its socket.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, shopping]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *app
+    command: [python, manage.py, migrate, --noinput]
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    ports: ["127.0.0.1:${PORT:-18080}:8000"]
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  data:

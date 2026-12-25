@@ -1,8 +1,8 @@
-{% load i18n %}<li class="item{% if item.important %} is-important{% endif %}">
+{% load i18n %}<li class="item">
   <div class="what">
     <a href="{% url 'web:item' household.pk item.pk %}">{{ item.text }}</a>
-    {% if item.important %}<span class="important">{% translate "Important" %}</span>{% endif %}
     <p class="who">
+      {% if item.important %}<span class="important">{% translate "Important" %}</span>{% endif %}
       {% for p in item.assignees.all %}<span class="person c{{ p.color }}">{{ p.name }}</span>{% endfor %}
       {% if item.delivered_by %}<span>{% if item.delivered_by == item.bought_by %}{% blocktranslate with name=item.delivered_by.name %}{{ name }} bought and delivered it{% endblocktranslate %}{% else %}{% blocktranslate with buyer=item.bought_by.name name=item.delivered_by.name %}{{ buyer }} bought it, {{ name }} delivered it{% endblocktranslate %}{% endif %}</span>
       {% elif item.bought_by %}<span>{% blocktranslate with name=item.bought_by.name %}{{ name }} bought it{% endblocktranslate %}</span>{% endif %}

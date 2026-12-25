@@ -1,0 +1,12 @@
+*
+!accounts
+!config
+!locale
+!ops
+!shopping
+!web
+!gunicorn.conf.py
+!manage.py
+!pyproject.toml
+!uv.lock
+**/__pycache__

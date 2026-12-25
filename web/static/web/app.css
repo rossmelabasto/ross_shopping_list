@@ -80,7 +80,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font: 1rem/1.45 Inter, system-ui, sans-serif;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 main { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 5rem; }
 h1, h2, h3, .home, .tabs a, button, .button {
@@ -115,9 +115,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
 }
 .home { font-size: 1.35rem; margin: 0; }
 .home a { text-decoration: none; }
-.top nav { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
-.top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted); }
-.top nav a[aria-current] { color: var(--fg); text-decoration: none; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 0.8rem; font-size: 0.95rem; }
+.top nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--fg); }
+.top nav a[aria-current] { color: var(--fg); box-shadow: inset 0 -3px var(--accent); }
 
 /* Controls */
 button, .button {
@@ -182,13 +183,13 @@ details[open] > summary { color: var(--fg); }
 /* Board */
 .add { margin: 0.75rem 0 1rem; }
 .add > label { display: block; font: 600 1.6rem/1.2 "Chakra Petch", system-ui, sans-serif; margin-bottom: 0.6rem; }
-.add-line { display: flex; gap: 0.6rem; }
-.add-line input { flex: 1; min-width: 0; font-size: 1.15rem; }
+.add-line { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.add-line input:not([type="hidden"]) { flex: 1 1 9rem; width: 0; font-size: 1.15rem; }
 .options { display: grid; gap: 0.75rem; padding-bottom: 0.75rem; }
 
 .tabs { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--line); }
 .tabs a {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -203,22 +204,22 @@ details[open] > summary { color: var(--fg); }
 }
 .tabs a[aria-current] { color: var(--fg); border-color: var(--accent); }
 .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin: 0.9rem 0 0.25rem; }
-.filter { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 14rem; max-width: 22rem; }
+.filter { flex: 1 1 9rem; max-width: 18rem; }
 
 .item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
+  justify-content: flex-end;
+  gap: 0.5rem 0.9rem;
   padding: 0.85rem 0;
   border-bottom: 1px solid var(--line);
 }
-.item .what { flex: 1; min-width: 0; }
+.item .what { flex: 1 1 9rem; min-width: 0; }
 .item .what > a { font-size: 1.2rem; font-weight: 600; text-decoration: none; display: inline-block; padding: 0.35rem 0; }
 .item .what > a:hover { text-decoration: underline; }
 .who { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0; color: var(--muted); }
 .important { color: var(--warning); font-weight: 600; white-space: nowrap; }
-.item .important { margin-left: 0.5rem; }
 
 .person { white-space: nowrap; }
 .person::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; background: var(--person, var(--muted)); }
@@ -243,6 +244,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 /* People and history */
 .people > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.people > li > div { flex: 1 1 10rem; min-width: 0; }
 .people p { margin: 0; }
 .people details[open] { flex: 1 0 100%; display: grid; gap: 0.75rem; padding-bottom: 0.75rem; }
 .people details form { margin-bottom: 0.75rem; }

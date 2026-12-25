@@ -52,13 +52,13 @@ msgid "Someone changed it first. Read it again and repeat your change."
 msgstr "Alguien lo cambió antes. Míralo otra vez y repite tu cambio."
 
 msgid "Owner"
-msgstr "Administra el hogar"
+msgstr "Administra"
 
 msgid "Member"
-msgstr "Puede comprar y agregar"
+msgstr "Compra y agrega"
 
 msgid "Can only look"
-msgstr "Solo puede mirar"
+msgstr "Solo mira"
 
 msgid "To buy"
 msgstr "Por comprar"
@@ -98,6 +98,9 @@ msgstr "se unió"
 
 msgid "left"
 msgstr "salió"
+
+msgid "removed"
+msgstr "quitó a"
 
 #, python-format
 msgid "Write between 1 and %(limit)s characters."
@@ -217,8 +220,8 @@ msgid "New list"
 msgstr "Nueva lista"
 
 #, python-format
-msgid "%(bought)s to deliver, %(delivered)s done, %(total)s in total"
-msgstr "%(bought)s por entregar, %(delivered)s hechas, %(total)s en total"
+msgid "To deliver: %(bought)s. Done: %(delivered)s. Total: %(total)s."
+msgstr "Por entregar: %(bought)s. Hechas: %(delivered)s. Total: %(total)s."
 
 msgid "This list is empty. Choose it when adding something."
 msgstr "Esta lista está vacía. Elígela al agregar algo."

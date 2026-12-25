@@ -17,12 +17,14 @@
   {% if user.is_authenticated and household %}
   <header class="top">
     <p class="home"><a href="{% url 'web:board' household.pk %}">{{ household.name }}</a></p>
+    {% with page=request.resolver_match.url_name %}
     <nav aria-label="{% translate 'Sections' %}">
-      <a href="{% url 'web:board' household.pk %}"{% if section == "board" %} aria-current="page"{% endif %}>{% translate "Shopping" %}</a>
-      <a href="{% url 'web:people' household.pk %}"{% if section == "people" %} aria-current="page"{% endif %}>{% translate "People" %}</a>
-      <a href="{% url 'web:history' household.pk %}"{% if section == "history" %} aria-current="page"{% endif %}>{% translate "History" %}</a>
+      <a href="{% url 'web:board' household.pk %}"{% if page == "board" %} aria-current="page"{% endif %}>{% translate "Shopping" %}</a>
+      <a href="{% url 'web:people' household.pk %}"{% if page == "people" %} aria-current="page"{% endif %}>{% translate "People" %}</a>
+      <a href="{% url 'web:history' household.pk %}"{% if page == "history" %} aria-current="page"{% endif %}>{% translate "History" %}</a>
       <a href="{% url 'web:settings' %}">{% translate "Settings" %}</a>
     </nav>
+    {% endwith %}
   </header>
   {% endif %}
   <main id="main">

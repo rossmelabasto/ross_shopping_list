@@ -70,7 +70,7 @@ class Migration(migrations.Migration):
             name='Event',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('kind', models.CharField(choices=[('created', 'added'), ('edited', 'changed'), ('bought', 'bought'), ('delivered', 'delivered'), ('reopened', 'put back on the list'), ('deleted', 'deleted'), ('conflict', 'sent a late change that was not applied to'), ('bought_twice', 'also bought'), ('joined', 'joined'), ('left', 'left')], max_length=12)),
+                ('kind', models.CharField(choices=[('created', 'added'), ('edited', 'changed'), ('bought', 'bought'), ('delivered', 'delivered'), ('reopened', 'put back on the list'), ('deleted', 'deleted'), ('conflict', 'sent a late change that was not applied to'), ('bought_twice', 'also bought'), ('joined', 'joined'), ('left', 'left'), ('removed', 'removed')], max_length=12)),
                 ('subject_type', models.CharField(choices=[('item', 'Item'), ('list', 'List'), ('member', 'Member')], max_length=6)),
                 ('subject_id', models.UUIDField()),
                 ('subject_text', models.CharField(max_length=200)),

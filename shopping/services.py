@@ -420,7 +420,7 @@ def add_member(writer: Writer, name: str, role: str = Role.MEMBER) -> Member:
         color=_next_color(writer.household),
         seq=writer.next_seq(),
     )
-    writer.record(Event.Kind.JOINED, member)
+    writer.record(Event.Kind.CREATED, member)
     return member
 
 
@@ -458,7 +458,8 @@ def remove_member(writer: Writer, member: Member) -> None:
     Invitation.objects.filter(member=member, accepted_at=None).delete()
     member.deleted_at = writer.now
     writer.save(member)
-    writer.record(Event.Kind.LEFT, member)
+    left = member.pk == writer.actor.pk
+    writer.record(Event.Kind.LEFT if left else Event.Kind.REMOVED, member)
 
 
 def invite(

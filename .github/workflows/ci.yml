@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEBUG: "true"
+  DATABASE_URL: postgresql://shopping:local@127.0.0.1:5432/shopping
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: &postgres
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: shopping
+          POSTGRES_PASSWORD: local
+          POSTGRES_DB: shopping
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U shopping" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy .
+      - name: Tests, including the schema, the migrations and the deployment checklist
+        run: uv run pytest --cov --cov-report=term --cov-fail-under=90
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked --group e2e
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run pytest -m e2e
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build app
+      - name: Start it from nothing and wait until it is ready
+        run: |
+          docker compose up --detach
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:18080/readyz
+      - name: It stops cleanly
+        run: |
+          docker compose stop app
+          test "$(docker inspect --format '{{.State.ExitCode}}' ross-shopping-list-app-1)" = 0
+      - if: failure()
+        run: docker compose logs --tail 100

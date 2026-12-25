@@ -86,7 +86,7 @@ def test_a_list_with_several_things(home, ana, board):
         "assignees": [str(home.member.pk)],
     }
     page = ana.post(f"{board}/lists", form, follow=True).content.decode()
-    assert "0 to deliver, 0 done, 2 in total" in page
+    assert "To deliver: 0. Done: 0. Total: 2." in page
     assert {str(i.assignees.get()) for i in Item.objects.all()} == {"luis"}
     row = Item.objects.all()[0].list
     assert row
@@ -153,6 +153,15 @@ def test_signing_in_is_limited_on_the_web_too(home, client):
         client.post("/login", {"username": "ana", "password": "guess"})
     response = client.post("/login", {"username": "ana", "password": "ana-has-a-long-password"})
     assert response.status_code == 429
+
+
+def test_the_admin_uses_the_same_sign_in(home, ana, admin_client):
+    anonymous = Client().get("/admin/", follow=True)
+    assert anonymous.redirect_chain[-1][0] == "/login?next=/admin/"
+    assert ana.get("/admin/", follow=True).status_code == 404
+    item = add_item(home.owner)
+    for path in ("", "accounts/user/", "shopping/household/", f"shopping/item/{item.pk}/change/"):
+        assert admin_client.get(f"/admin/{path}").status_code == 200, path
 
 
 def test_signing_in_does_not_redirect_to_other_sites(home, client):

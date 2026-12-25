@@ -1,0 +1,82 @@
+[project]
+name = "ross-shopping-list"
+version = "0.1.0"
+description = "Self-hosted shopping lists for households, with a Django REST API that works offline"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "dj-database-url>=3.2.0",
+    "django>=6.1,<6.2",
+    "djangorestframework>=3.18.3",
+    "drf-spectacular>=0.30.0",
+    "gunicorn>=27.0.1",
+    "prometheus-client>=0.27.0",
+    "psycopg[binary]>=3.3.11",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1.3",
+    "djangorestframework-stubs[compatible-mypy]>=3.18.2",
+    "hypothesis>=6.178.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.8",
+]
+e2e = [
+    "playwright>=1.66.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF", "PT", "C4", "T20"]
+ignore = [
+  "RUF012", # Django declares Meta options and serializer fields as mutable class attributes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "PT012"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+# These Django classes are generic only in the stubs.
+module = ["accounts.admin", "shopping.admin", "web.forms"]
+disable_error_code = ["type-arg"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "--strict-markers -m 'not e2e'"
+filterwarnings = ["error", "ignore:No directory at:UserWarning"]
+markers = ["e2e: drives a real browser (run with -m e2e)"]
+
+[tool.coverage.run]
+branch = true
+source = ["accounts", "config", "ops", "shopping", "web"]
+omit = ["*/migrations/*"]

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.coverage
+.hypothesis/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+staticfiles/
